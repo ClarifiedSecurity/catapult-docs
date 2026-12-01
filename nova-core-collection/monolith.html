@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2296,7 +2296,7 @@ This role combines the following roles:</p>
 <ul>
 <li>Pre existing/installed and configured Active Directory (AD) server for LDAPs.</li>
 <li>Pre installed Debian based OS (Ubuntu 22.04 preferred) with SSH &amp; sudo access where the application will be installed if not pre-existing infrastructure is present.</li>
-<li>TLS certificate for all services under the <code>/srv/certs/{{ fqdn }}_fullchain.crt</code> must be pre-installed. Alternatively, the <code>nova.core.caddy</code> role will generate self-signed certificates.</li>
+<li>TLS certificate for all services under the <code>/srv/certs/{{ custom_fqdn | default(fqdn) }}_fullchain.crt</code> must be pre-installed. Alternatively, the <code>nova.core.caddy</code> role will generate self-signed certificates.</li>
 <li>The DNS names defined in <code>monolith_*</code> variables must be resolvable from the host where this role is executed from.</li>
 </ul>
 <h2 id="role-variables">Role Variables</h2>
@@ -2315,8 +2315,8 @@ ansible_deployer_username: # This is the username that will be used to connect t
 ansible_deployer_password: # This is the password that will be used to connect to the host
 hostname: # This is the hostname that will be set for the host
 domain: # This is the domain that will be set for the host
-ad_domain_name: &quot;{{ domain }}&quot;
-fqdn: &quot;{{ hostname }}.{{ domain }}&quot;
+ad_domain_name: &quot;{{ custom_domain | default(domain) }}&quot;
+fqdn: &quot;{{ hostname }}.{{ custom_domain | default(domain) }}&quot;
 project_fullname: # This is the full name of the project
 </code></pre>
 <p>Although there are some variables available to this role, it recommended to only set values for variables defined in the example below. This is a kickstart role and should be used as such. Advanced users can install the individual roles separately for more control.</p>
@@ -2332,10 +2332,10 @@ dependencies:
 
   - role: nova.core.monolith
     vars:
-      monolith_providentia_fqdn: providentia.{{ domain }} # This is the FQDN that will be used for Providentia
-      monolith_nexus_fqdn: nexus.{{ domain }} # This is the FQDN that will be used for Nexus
-      monolith_keycloak_fqdn: keycloak.{{ domain }} # This is the FQDN that will be used for Keycloak
-      monolith_vault_fqdn: vault.{{ domain }} # This is the FQDN that will be used for Vault
+      monolith_providentia_fqdn: providentia.{{ custom_domain | default(domain) }} # This is the FQDN that will be used for Providentia
+      monolith_nexus_fqdn: nexus.{{ custom_domain | default(domain) }} # This is the FQDN that will be used for Nexus
+      monolith_keycloak_fqdn: keycloak.{{ custom_domain | default(domain) }} # This is the FQDN that will be used for Keycloak
+      monolith_vault_fqdn: vault.{{ custom_domain | default(domain) }} # This is the FQDN that will be used for Vault
 
       ############
       # Keycloak #
@@ -2384,7 +2384,7 @@ dependencies:
       vault_binddn: CN=vault.service.account,OU=Service Accounts,DC=example,DC=com # This is the bind user for LDAP
       vault_bindpass: Password123 # This is the password for the bind user
       vault_groupdn: OU=Groups,DC=example,DC=com # This is the search base for groups in LDAP
-      vault_upndomain: &quot;{{ domain }}&quot; # This is the UPN domain for LDAP
+      vault_upndomain: &quot;{{ custom_domain | default(domain) }}&quot; # This is the UPN domain for LDAP
       vault_ldaps_url: ldaps://dc1.example.com # This is the LDAP server that will be used for Vault
       vault_userdn: OU=Users,DC=example,DC=com # This is the search base for users in LDAP
       vault_ldap_admin_group_name: vault-admins # This is the LDAP group that will have admin access to Vault
@@ -2397,7 +2397,7 @@ dependencies:
       #########
 
       nexus_proxy_container_name: caddy
-      nexus_ldap_name: &quot;{{ domain }}&quot; # This is the name of the LDAP configuration in Nexus
+      nexus_ldap_name: &quot;{{ custom_domain | default(domain) }}&quot; # This is the name of the LDAP configuration in Nexus
       nexus_ldap_host: dc1.example.com # This is the LDAP server that will be used for Nexus
       nexus_ldap_search_base: DC=example,DC=com # This is the search base for users in LDAP
       nexus_bind_user_dn: CN=nexus.service.account,OU=Service Accounts,DC=example,DC=com # This is the bind user for LDAP
@@ -2490,10 +2490,10 @@ dependencies:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

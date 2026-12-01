@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -405,6 +405,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deployment-tree-with-deploy-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deployment Tree with deploy modes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deployment Tree with deploy modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-any-role-on-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running any role on its own
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2193,6 +2221,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#deployment-tree-with-deploy-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deployment Tree with deploy modes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deployment Tree with deploy modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-any-role-on-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running any role on its own
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2289,6 +2345,83 @@
 </tr>
 </tbody>
 </table>
+<h2 id="deployment-tree-with-deploy-modes">Deployment Tree with deploy modes</h2>
+<p>The diagram below shows the logical start and end of each command, using the step numbers from the <a href="#simple-deployment-tree">Simple Deployment Tree</a>.</p>
+<pre><code class="language-text">                      1     2     3     4     5     6     7     8     9     10    11
+                      vars  VM    net   conn  acct  OS    pre   cust  post  fin   IP
+
+deploy                ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+redeploy              ●━━━━━↻━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+remove                ●━━━━━✕
+deploy-to-clone       ●━━━━━●━━━━━●
+deploy-to-base        ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━◆
+deploy-with-network   ●━━━━━●━━━━━◎━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+deploy-with-mid-snap  ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━◆━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+deploy-from-clone                       ●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●━━━━━●
+deploy-from-base                                          ●━━━━━●━━━━━●━━━━━●━━━━━●
+deploy-role           ●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>●</code></td>
+<td>Step runs</td>
+</tr>
+<tr>
+<td><code>↻</code></td>
+<td>Existing VM is removed and a new one is created (all <code>redeploy-*</code> commands)</td>
+</tr>
+<tr>
+<td><code>✕</code></td>
+<td>VM is removed and the play stops</td>
+</tr>
+<tr>
+<td><code>◎</code></td>
+<td>Network settings are reconfigured even if the VM already exists</td>
+</tr>
+<tr>
+<td><code>◆</code></td>
+<td><code>Pre-customization</code> snapshot is created after the step</td>
+</tr>
+<tr>
+<td><code>┄</code></td>
+<td>Steps in between are skipped</td>
+</tr>
+</tbody>
+</table>
+<h3 id="running-any-role-on-its-own">Running any role on its own</h3>
+<p><code>deploy-single-role</code> and <code>deploy-pre-role</code> don't follow the deploy flow. Instead of the numbered steps they run one role of your choice, given as the first (tab-completable) argument, and then stop. The role can come from the project, from installed collection like <code>nova.core</code>. The two commands differ in where that role is included:</p>
+<pre><code class="language-text">deploy-pre-role       vars ━━▶ &lt;any role&gt; ■
+deploy-single-role    vars ━━▶ conn ━━▶ &lt;any role&gt; ■
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Where the role is included</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy-pre-role</code></td>
+<td>Right after <strong>1 - deploy_vars</strong>, before any VM work</td>
+<td>Roles that don't need a connection to the VM and run on localhost, like snapshots, power state or API calls</td>
+</tr>
+<tr>
+<td><code>deploy-single-role</code></td>
+<td>After <strong>4 - connection</strong></td>
+<td>Running or developing one role against an existing VM</td>
+</tr>
+</tbody>
+</table>
+<p><code>■</code> means the play stops.</p>
 
 
 
@@ -2365,10 +2498,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
