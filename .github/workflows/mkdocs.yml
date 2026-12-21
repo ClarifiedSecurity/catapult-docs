@@ -45,23 +45,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          repository: ClarifiedSecurity/catapult-customizer
-          path: catapult-customizer
-          token: ${{ secrets.TOKEN_CATAPULT_DOCS }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
           repository: ClarifiedSecurity/nova.core
           path: nova-core
           token: ${{ secrets.TOKEN_CATAPULT_DOCS }}
       - run: rsync -avm --delete --include='*/' --include='*.md' --exclude='*' catapult/docs/ docs/catapult/
-      - run: rsync -avm --delete --include='*/' --include='*.md' --exclude='*' catapult-customizer/ docs/catapult-customizer/
       - run: rsync -avm --delete --include='*/' --include='*.md' --exclude='*' nova-core/nova/core/roles/ docs/nova-core-collection/
       - run:
           find docs/nova-core-collection/ -type f -iname "*.md" -exec sh -c 'dir=$(dirname "$1");
           parent=$(dirname "$dir"); base=$(basename "$dir"); mv "$1" "$parent/$base.md" ' sh {} \;
       - run: find docs/nova-core-collection/ -type d -depth -empty -exec rmdir {} \;
-      - run: rm -rf catapult catapult-customizer nova-core
+      - run: rm -rf catapult nova-core
       - run: find docs/nova-core-collection/ -type f -exec
           sed -i 's|https://github.com/novateams/nova.core|https://github.com/ClarifiedSecurity/nova.core|g' {} \;
       - run: |
@@ -81,7 +74,7 @@ jobs:
         with:
           fetch-depth: 1
       - run: git fetch --all --depth=1 && git pull --all --rebase --depth=1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # 7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.x
       - run: pip install mkdocs-material
